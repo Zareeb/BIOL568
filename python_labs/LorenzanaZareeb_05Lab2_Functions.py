@@ -3,7 +3,6 @@
 # Date: 11/20/2025
 # Description: Python lab 5 Functions
 
-import random as r
 import re
 
 
@@ -81,12 +80,12 @@ class Sequence:
         return codons
     
     def print_to_file(self, data):
-        """Writes esequence analysis results to file and outputs results to console
+        """Checks data type and writes sequence analysis results to file and outputs results to console.
 
         Args:
-            data (tuple): Expected to contain counts for bases A, T, G, and C (in that order).
-            data (float): Writes and prints GC output value
-            data (list): Writes and prints a list of codon of size n
+            data (float): writes and prints GC output value
+            data (tuple): expected to contain counts for bases A, T, G, and C (in that order).
+            data (list): writes and prints a list of codons of size n
 
         Raises:
             TypeError: raises type error if data is currently unsupported
@@ -132,4 +131,11 @@ if __name__ == "__main__":
     
     # Part 3
     print(f"-"*20,"Part 3", "-"*20)
+    seq.print_to_file(seq.codon_list(size))
+    
+    # Testing properties
+    seq.sequence = test_seq1 # Tests sequence setter, which runs sequence analysis on new sequence
+    seq.file_name = "Test.txt" # Tests file_name setter, should output analysis results to a new file
+    seq.print_to_file(seq.fractionGC())
+    seq.print_to_file(seq.count_DNA_bases())
     seq.print_to_file(seq.codon_list(size))
