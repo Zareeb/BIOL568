@@ -4,7 +4,7 @@
 # Description: Python lab 6 Dictionaries
 
 import re
-
+import pytest
 
 class Sequence:
     def __init__(self, sequence, file_name: str = "output.txt"):
@@ -37,7 +37,7 @@ class Sequence:
 
         validated_sequence = re.sub(r"\s+", "", sequence.upper())
         
-        if not (re.fullmatch(dna_pattern, validated_sequence.upper()) or re.fullmatch(rna_pattern, validated_sequence.upper())):
+        if not (re.fullmatch(dna_pattern, validated_sequence) or re.fullmatch(rna_pattern, validated_sequence)):
             raise ValueError(f"Invalid entry.")
         
         self._sequence = validated_sequence
@@ -50,12 +50,12 @@ class Sequence:
             return False
             
     def fractionGC(self) -> float:
-        """Takes in a string parameter. Calls count_DNA_bases to count bases and calculates the ratio of G and C bases by dividing total count by sequence length.
+        """Takes in a string parameter. Calls count_bases to count bases and calculates the ratio of G and C bases by dividing total count by sequence length.
 
         Returns:
             float: GC content
         """
-        a_count, t_count, g_count, c_count = self.count_DNA_bases()
+        a_count, t_count, g_count, c_count = self.count_bases()
         
         # Calculates GC content
         if self.length == 0:
@@ -65,19 +65,26 @@ class Sequence:
 
         return gc_content
 
-    def count_DNA_bases(self):
-        """Use string methods, which operate without Python overhead cost, to count individual bases.
+    def count_bases(self):
+        """Uses string methods, which operate without Python overhead cost, to count individual bases. Ignores non-standard bases.
 
         Returns:
-            tuple: Tuple of bases a, t, g, and c
+            tuple: Tuple of bases a, t, g, c, and u
         """
+        counts_dictionary = {"A": 0, "T": 0, "G": 0, "C": 0, "U": 0}
+        for base in self.sequence:
+            if base in counts_dictionary.keys():
+                counts_dictionary[base] += 1
         
+        # Alternatively, the following which operates under C runtime
         a = self.sequence.count("A")
         t = self.sequence.count("T")
         g = self.sequence.count("G")
         c = self.sequence.count("C")
+        u = self.sequence.count("U")
         
-        return a,t,g,c
+    
+        return counts_dictionary
     
     def get_codons(self, size: int = 3):
         """Iterates through a valid sequence and returns a list of codons of n lengths"""
@@ -158,12 +165,17 @@ if __name__=='__main__':
     "TGAGTAACACGTGGGTGATCTGGGGCCCCATCTA"
     rna1 = "GCGAGGGUCUGA"
     
-    query = rna1
+    query = dna1
     path = "Lab06.txt"
-    size = 3 # Defeault is 3
+    size = 3 # Default is 3
     
     # Instantiating
     seq = Sequence(query)
     
     # Methods
-    print(seq.get_codons(size))
+    print(seq.sequence)
+    base_counts = seq.count_bases()
+    for base, count in base_counts.items():
+        print(f"{base}\t{count}")
+        
+    seq.fractionGC
