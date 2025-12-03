@@ -7,7 +7,7 @@ import re
 import pytest
 
 class Sequence:
-    def __init__(self, sequence, file_name: str = "output.txt"):
+    def __init__(self, sequence: str = "", file_name: str = "output.txt"):
         self.sequence = sequence
         self.file_name = file_name
     
@@ -31,31 +31,34 @@ class Sequence:
     
     @sequence.setter
     def sequence(self, sequence):
-        """Temporarily stores cleaned sequence then validates the sequence for standard DNA bases via regex. Assigns validated sequence to self otherwise raises a ValueError if sequence entered isn't valid."""
-        dna_pattern = "^[ATGC]+$"
-        rna_pattern = "^[AUGC]+$"
-
+        """
+        Setter method.
+        
+        Cleans and validates the sequence via regex pattern matching. Assigns validated sequence to self otherwise raises a ValueError if sequence entered isn't valid.
+        
+        Args:
+            sequence (string): Sequence query, can be RNA, DNA, or contain nonstandard bases
+        """
+        
+        pattern = "^[ATGCU]+$"
         validated_sequence = re.sub(r"\s+", "", sequence.upper())
         
-        if not (re.fullmatch(dna_pattern, validated_sequence) or re.fullmatch(rna_pattern, validated_sequence)):
+        if not re.fullmatch(pattern, validated_sequence):
             raise ValueError(f"Invalid entry.")
         
         self._sequence = validated_sequence
-        
-    def translate(self):
-        
-        if 'U' in self.sequence:
-            return True
-        else:
-            return False
-            
+    
     def fractionGC(self) -> float:
-        """Takes in a string parameter. Calls count_bases to count bases and calculates the ratio of G and C bases by dividing total count by sequence length.
+        """
+        Takes in a string parameter. Calls count_bases to count bases and calculates the ratio of G and C bases by dividing total count by sequence length.
 
         Returns:
-            float: GC content
+            gc_content (float): GC content
         """
-        a_count, t_count, g_count, c_count = self.count_bases()
+        
+        counts = self.count_bases()
+        g_count = counts["G"]
+        c_count = counts["C"]
         
         # Calculates GC content
         if self.length == 0:
@@ -66,60 +69,73 @@ class Sequence:
         return gc_content
 
     def count_bases(self):
-        """Uses string methods, which operate without Python overhead cost, to count individual bases. Ignores non-standard bases.
+        """Counts bases by iterating thrrough the sequence and uses the individual base as a dictionary key to assign the count value. Ignores non-standard bases.
 
         Returns:
-            tuple: Tuple of bases a, t, g, c, and u
+            counts_dictionary (dict): A dictionary of bases and their counts
         """
-        counts_dictionary = {"A": 0, "T": 0, "G": 0, "C": 0, "U": 0}
+        # Counts only standard bases for DNA or RNA
+        counts_dictionary = {base: 0 for base in "ATGCU"}
+        
         for base in self.sequence:
             if base in counts_dictionary.keys():
                 counts_dictionary[base] += 1
         
-        # Alternatively, the following which operates under C runtime
-        a = self.sequence.count("A")
-        t = self.sequence.count("T")
-        g = self.sequence.count("G")
-        c = self.sequence.count("C")
-        u = self.sequence.count("U")
-        
-    
         return counts_dictionary
     
-    def get_codons(self, size: int = 3):
-        """Iterates through a valid sequence and returns a list of codons of n lengths"""
+    def get_codons(self) -> list:
+        """
+        Iterates through a valid sequence and returns a list of codons
+        
+        Returns:
+            codons (list): A list of codons
+        """
+        
+        size = 3
         codons = []
         for i in range(0, len(self.sequence), size):
             if len(self.sequence[i:i + size]) % size == 0:
                 codons.append(self.sequence[i:i + size])
             
         return codons
+    
+    def translate(self):
+        # Instantiate table
+        table = TranslationTables()
+        codons = self.get_codons()
+        protein = ""
+        
+        for codon in codons:
+            protein += table.get_codon_table()[codon]
+
+            
+        return protein
+        
 
 class TranslationTables:
+    standard_codon_table = {
+    "UUU": "F", "UUC": "F", "UUA": "L", "UUG": "L", "UCU": "S",
+    "UCC": "S", "UCA": "S", "UCG": "S", "UAU": "Y", "UAC": "Y",
+    "UAA": "*", "UAG": "*", "UGA": "*", "UGU": "C", "UGC": "C",
+    "UGG": "W", "CUU": "L", "CUC": "L", "CUA": "L", "CUG": "L",
+    "CCU": "P", "CCC": "P", "CCA": "P", "CCG": "P", "CAU": "H",
+    "CAC": "H", "CAA": "Q", "CAG": "Q", "CGU": "R", "CGC": "R",
+    "CGA": "R", "CGG": "R", "AUU": "I", "AUC": "I", "AUA": "I",
+    "AUG": "M", "ACU": "T", "ACC": "T", "ACA": "T", "ACG": "T",
+    "AAU": "N", "AAC": "N", "AAA": "K", "AAG": "K", "AGU": "S",
+    "AGC": "S", "AGA": "R", "AGG": "R", "GUU": "V", "GUC": "V",
+    "GUA": "V", "GUG": "V", "GCU": "A", "GCC": "A", "GCA": "A",
+    "GCG": "A", "GAU": "D", "GAC": "D", "GAA": "E", "GAG": "E",
+    "GGU": "G", "GGC": "G", "GGA": "G", "GGG": "G"
+    }
     
     def __init__(self):
-        pass
-    
-    
-    def standard_RNA_codon_table(self):
-        self.standard_codon_table = {
-                    "UUU": "F", "UUC": "F", "UUA": "L", "UUG": "L", "UCU": "S",
-                    "UCC": "S", "UCA": "S", "UCG": "S", "UAU": "Y", "UAC": "Y",
-                    "UAA": "*", "UAG": "*", "UGA": "*", "UGU": "C", "UGC": "C",
-                    "UGG": "W", "CUU": "L", "CUC": "L", "CUA": "L", "CUG": "L",
-                    "CCU": "P", "CCC": "P", "CCA": "P", "CCG": "P", "CAU": "H",
-                    "CAC": "H", "CAA": "Q", "CAG": "Q", "CGU": "R", "CGC": "R",
-                    "CGA": "R", "CGG": "R", "AUU": "I", "AUC": "I", "AUA": "I",
-                    "AUG": "M", "ACU": "T", "ACC": "T", "ACA": "T", "ACG": "T",
-                    "AAU": "N", "AAC": "N", "AAA": "K", "AAG": "K", "AGU": "S",
-                    "AGC": "S", "AGA": "R", "AGG": "R", "GUU": "V", "GUC": "V",
-                    "GUA": "V", "GUG": "V", "GCU": "A", "GCC": "A", "GCA": "A",
-                    "GCG": "A", "GAU": "D", "GAC": "D", "GAA": "E", "GAG": "E",
-                    "GGU": "G", "GGC": "G", "GGA": "G", "GGG": "G"
-                    }
+        self._codon_table = TranslationTables.standard_codon_table
+        
+    def get_codon_table(self):
 
-        return self.standard_codon_table
-
+        return self._codon_table
+    
 
 def codon_parser(sequence: str, length: int = 3) -> list:
     """Iterates through a valid sequence and returns a list of codons of n lengths"""
@@ -165,17 +181,14 @@ if __name__=='__main__':
     "TGAGTAACACGTGGGTGATCTGGGGCCCCATCTA"
     rna1 = "GCGAGGGUCUGA"
     
-    query = dna1
+    query = rna1
     path = "Lab06.txt"
     size = 3 # Default is 3
     
-    # Instantiating
+    # Instantiating classes
     seq = Sequence(query)
     
     # Methods
-    print(seq.sequence)
     base_counts = seq.count_bases()
-    for base, count in base_counts.items():
-        print(f"{base}\t{count}")
+    print(seq.translate())
         
-    seq.fractionGC
