@@ -6,6 +6,7 @@
 import re
 import pytest
 
+
 class Sequence:
     def __init__(self, sequence: str = "", file_name: str = "output.txt"):
         self.sequence = sequence
@@ -22,38 +23,59 @@ class Sequence:
     @property
     def length(self) -> int:
         """Returns length of the sequence"""
+        
         return len(self._sequence)
 
     @property
     def sequence(self) -> str:
         """Returns the validated sequence"""
+        
         return self._sequence
     
     @sequence.setter
     def sequence(self, sequence):
         """
-        Setter method.
-        
-        Cleans and validates the sequence via regex pattern matching. Assigns validated sequence to self otherwise raises a ValueError if sequence entered isn't valid.
+        Setter method, calls `self.validate_sequence` to clean and validate sequence before storing internally.
         
         Args:
-            sequence (string): Sequence query, can be RNA, DNA, or contain nonstandard bases
+            sequence (string): Sequence query, can be RNA, DNA, and/or contain nonstandard bases or whitespace
         """
         
-        pattern = "^[ATGCU]+$"
-        validated_sequence = re.sub(r"\s+", "", sequence.upper())
+        self._sequence = self.validate_sequence(sequence)
+    
+    @staticmethod
+    def validate_sequence(sequence: str) -> str:
+        """Cleans and validates sequence via regex pattern matching. Raises a ValueError
+
+        Args:
+            sequence (str): Sequence query, can be RNA, DNA, and/or contain nonstandard bases or whitespace
+
+        Raises:
+            ValueError: Throws an exception if the sequence contains invalid characters or fails validation. Characters that can throw a ValueError are those outside of the set of the regular expression `[A_Z]` which includes symbolic characters, non-Latin alphabet, and Latin alphabets outside of standard Unicode.
+
+        Returns:
+            str: The validated sequence stripped of any whitespace and casing changed to upper
+        """
         
+        sequence = sequence.upper()
+        
+        if 'T' in sequence and 'U' in sequence:
+            raise ValueError(f"U and T found in sequence.")
+        
+        pattern = r"^[A-Z]+$"
+        validated_sequence = re.sub(r"\s+", "", sequence)
+
         if not re.fullmatch(pattern, validated_sequence):
             raise ValueError(f"Invalid entry.")
         
-        self._sequence = validated_sequence
-    
+        return validated_sequence
+        
     def fractionGC(self) -> float:
         """
-        Takes in a string parameter. Calls count_bases to count bases and calculates the ratio of G and C bases by dividing total count by sequence length.
+        Calls `self.count_bases()` to count bases and calculates the ratio of G and C bases by dividing total count by sequence length.
 
         Returns:
-            gc_content (float): GC content
+            gc_content (float): The GC content of a sequence
         """
         
         counts = self.count_bases()
@@ -74,7 +96,7 @@ class Sequence:
         Returns:
             counts_dictionary (dict): A dictionary of bases and their counts
         """
-        # Counts only standard bases for DNA or RNA
+        
         counts_dictionary = {base: 0 for base in "ATGCU"}
         
         for base in self.sequence:
@@ -82,8 +104,19 @@ class Sequence:
                 counts_dictionary[base] += 1
         
         return counts_dictionary
+
+    @staticmethod
+    def is_rna(sequence: str = ""):
+        
+        rna = 0
+        if 'U' in sequence:
+            rna = 1
+        else:
+            rna = 0
+        
+        return rna
     
-    def get_codons(self) -> list:
+    def get_codons(self, sequence_type: bool = None, sequence: str = None) -> list:
         """
         Iterates through a valid sequence and returns a list of codons
         
@@ -91,29 +124,148 @@ class Sequence:
             codons (list): A list of codons
         """
         
+        
+        if sequence is None:
+            sequence = self.sequence
+            
+        if sequence_type is None:
+            sequence_type = self.is_rna()
+            
+        if not sequence_type:
+            sequence = sequence.replace("T", "U")
+        
+            
         size = 3
         codons = []
-        for i in range(0, len(self.sequence), size):
-            if len(self.sequence[i:i + size]) % size == 0:
-                codons.append(self.sequence[i:i + size])
-            
+        for i in range(0, len(sequence), size):
+            if len(sequence[i:i + size]) % size == 0:
+                codons.append(sequence[i:i + size])
+        
         return codons
     
-    def translate(self):
+    def reverse_complement(self, sequence_type: bool = None, sequence: str = None) -> str:
+        """Finds the reverse complement of the sequence.
+        
+        Determines sequence type. If sequence is RNA, creates a dictionary map with Uracil, otherwise, creates a dictionary map for Thymine by invoking the `maketrans()` method of `str` class and passing the base pairing rules appropriate for the sequence type.
+
+        The reverse complement is constructed by calling the `translate` string method on the sequence and passing the complement dictionary mapped earlier then reversing the sequence by slicing.
+    
+        Args:
+            sequence_type (bool, optional): Determines sequence type by checking `self.is_rna()` which determines the complement dictionary used. Defaults to None.
+            
+            sequence (str, optional): Determines whether to use `self.sequence` or an optional sequence argument. Defaults to None.
+
+        Returns:
+            str: Reverse complement of the sequence in 5'-->3' direction
+        """
+        if sequence is None:
+            sequence = self.sequence
+            
+        if sequence_type is None:
+            sequence_type=self.is_rna()
+        
+        if sequence_type:
+            complement_dictionary = str.maketrans("AUGC", "UACG")
+        
+        else:
+            complement_dictionary = str.maketrans("ATGC", "TACG")
+            
+            
+        complement = self.sequence.translate(complement_dictionary)
+        reverse_complement = complement[::-1]
+        
+        return reverse_complement
+
+    def find_orf(self):
+        pass
+    
+    def translated_reading_frames(self):
+        """Translates the sequence reading frames. Retrieves codons via slicing and stores it in a dictionary. 
+        
+        Example structure of `frames`: {"F1": }
+        
+        Uses the `frames` dictionary to populate the `translated_frame` dictionary by translating each value for each key to its corresponding amino acid.
+
+        Returns:
+            dict: A dictionary containing the translated sequence with keys F1, F2, F3, and R1, R2, and R3 representing the foward and reverse reading frames.
+        """
+        
+        # Assigns sequences
+        forward_sequence = self.sequence
+        reverse_sequence = self.reverse_complement()
+        
+        # Stores codons for each reading frame in a dictionary
+        frames = {}
+        
+        for i in range(3):
+            frames[f"F{i+1}"] = self.get_codons(sequence=forward_sequence[i:])
+        
+        print(frames)
+            
+        for i in range(3):
+            frames[f"R{i+1}"] = self.get_codons(sequence=reverse_sequence[i:]) 
+        
+        # Translates each reading frame
+        translated_frames = {}
+        
+        for i in range(3):
+            translated_frames[f"F{i+1}"] = self.translate(stop_at_stop=False, frames=frames[f"F{i+1}"])
+            
+        for i in range(3):
+            translated_frames[f"R{i+1}"] = self.translate(stop_at_stop=False, frames=frames[f"R{i+1}"])
+        
+        return translated_frames
+        
+    def translate(self, stop_at_stop: bool = True, frames = None) -> str:
+        """Translates a nucleotide sequence into a protein sequence using a translation table (currently only the standard table).
+        
+        Iterates through codons list and checks the standard table dictionary for the codon key then appending the amino acid value to a protein string. Unknown codons are translated as '?'. Stop codons are handled according to the `stop_at_stop` flag.
+
+        Args:
+            stop_at_stop (bool, optional): If `True`, translation stops at a stop codon regardless of position. If a stop codon were found in the first position it would just output '*'. Defaults to `True`.
+            
+            frames (list, optional): Contains a list of codons. If value is `None` populates the codons list via `self.get_codons()` otherwise assigns the value of `frames` to `codons`.
+
+        Returns:
+            str: The translated protein sequence.
+        """
         # Instantiate table
-        table = TranslationTables()
-        codons = self.get_codons()
+        standard_table = TranslationTables().get_codon_table()
         protein = ""
         
+        if frames is None:
+            codons = self.get_codons()
+        
+        else:
+            codons = frames
+            
         for codon in codons:
-            protein += table.get_codon_table()[codon]
+            try:
+                aa = standard_table[codon]
 
+            except KeyError:
+                aa = "?"
+            
+            if aa != "*":
+                protein += aa
+                
+            else:
+                protein += aa
+                
+                if stop_at_stop:
+                    return protein
+                
             
         return protein
         
 
 class TranslationTables:
-    standard_codon_table = {
+    """Represents the various translation tables used to translate protein. Currently only the standard codon table is implemented
+
+    Returns:
+        dict: A dictionary containing codon-amino acid key-value pairs.
+    """
+    STANDARD_CODON_TABLE = {
     "UUU": "F", "UUC": "F", "UUA": "L", "UUG": "L", "UCU": "S",
     "UCC": "S", "UCA": "S", "UCG": "S", "UAU": "Y", "UAC": "Y",
     "UAA": "*", "UAG": "*", "UGA": "*", "UGU": "C", "UGC": "C",
@@ -129,66 +281,85 @@ class TranslationTables:
     "GGU": "G", "GGC": "G", "GGA": "G", "GGG": "G"
     }
     
-    def __init__(self):
-        self._codon_table = TranslationTables.standard_codon_table
-        
-    def get_codon_table(self):
+    @classmethod
+    def get_codon_table(cls):
 
-        return self._codon_table
-    
-
-def codon_parser(sequence: str, length: int = 3) -> list:
-    """Iterates through a valid sequence and returns a list of codons of n lengths"""
-    codons = []
-    for i in range(0, len(sequence), length):
-        if len(sequence[i:i+length]) % length == 0:
-            codons.append(sequence[i:i+length])
-            
-    return codons
-
-
-def rna2protein(rna_seq: str = "") -> str:
-    codons = codon_parser(rna_seq)
-    standard_translation = standard_RNA_codon_table()
-    protein = ""
-    
-    for codon in codons:
-        protein += standard_translation[codon]
-        
-    return protein
-
-
-def dna2protein(dna_seq: str = "") -> str:
-    rna_seq = re.sub(r"\s+", "", dna_seq.upper().replace("T", "U"))
-    
-    return rna2protein(rna_seq)
-
-
-def reverse_complement():
-    pass
-
-
-def find_orf():
-    """Genereates reading frames and finds ORF"""
+        return cls.STANDARD_CODON_TABLE
 
 
 if __name__=='__main__':
+    
     # Initialize variables
     dna1 = "\n AgGctgTtgC \t\n"
-    dna2 = "\n ATGCaaaGAGacTGAgCC \n\t\n"
-    dna3 = "GACCTTTAC"
-    dna4 = "GATCCTGGCTCAGGACGAACGCTGGCGGCGTGCTTAACACATGCAAGTCGAGCGGTAAGGCCCTTCGGGGTACACGAGCGGCGAACGGG" \
+    dna2 = "\n ATGCaaa\n \t GAGacTGAgCC \n\t\n"
+    dna3 = "GAC TTC CCA GAT TAC CAG GGC ATG"
+    dna4 = "GATCCTGGATGCTCAGGACGAACGCTGGCGGCGTGCTTAACACATGCAAGTCGAGCGGTAAGGCCCTTCGGGGTACACGAGCGGCGAACGGG" \
     "TGAGTAACACGTGGGTGATCTGGGGCCCCATCTA"
-    rna1 = "GCGAGGGUCUGA"
+    dna5 = "GCAATGCTTCAGGCC"
+    rna1 = "GCGAGGGUCZNLUGA"
+    rna2 = "AAUUGCCACACCUUGGCGUGGGCAUUACGGGUUACG"
+    rna3 = "GGC AUG CCG GCU GAC GGA ZAR GGG UUU UUU UCC UAA UGU UGC CUG"
+    rna5 = "GCAAUGCUUCAGGCC"
+    dna_rna = "atg\nuc\t"
     
-    query = rna1
-    path = "Lab06.txt"
-    size = 3 # Default is 3
+    # Adjust values here
+    query = dna4
+    path = "Lab06.txt" # Default 'output.txt'
     
-    # Instantiating classes
+    # Instantiating Sequence class; requires 1 argument
     seq = Sequence(query)
     
-    # Methods
+    # Class methods
+    print(f"\nSequence characteristics:\n")
     base_counts = seq.count_bases()
-    print(seq.translate())
-        
+    for i in base_counts.keys():
+        print(f"{i}\t{base_counts[i]}")
+    
+    gc_fraction = seq.fractionGC()
+    print(f"\nGC fraction: {gc_fraction}\n")  
+    
+    print(f"Codons:")
+    codons = seq.get_codons()
+    for codon in codons:
+        print(codon)
+    
+    print(f"\nSequence: {seq.sequence}")
+    print(f"Translation: {seq.translate()}")
+    print(f"Translation: {seq.translate(stop_at_stop=False)}\n")
+    
+    
+    reverse_complement = seq.reverse_complement()
+    # seq.sequence = reverse_complement
+    
+    print(f"Reverse complement: {reverse_complement}")
+    print(f"Translation: {seq.translate(re)}")
+    print(f"Translation: {seq.translate(stop_at_stop=False)}\n")
+    
+    translated_reading_frames = seq.translated_reading_frames()
+    for frame in translated_reading_frames:
+        print(f"{frame}:\t{translated_reading_frames[frame]}")
+    
+    
+    
+    # Testing
+    seq.sequence = "\t \n gaT\t \n ta c\ra\t\t\n"
+    
+    with pytest.raises(ValueError):
+        seq.sequence = "AUT"
+
+    assert seq.sequence == "GATTACA"
+    assert seq.count_bases() == {
+                                "A":3,
+                                "T":2,
+                                "G":1,
+                                "C":1,
+                                "U":0
+                                }
+    assert seq.fractionGC() == pytest.approx(2/7)
+    assert seq.reverse_complement() == "TGTAATC"
+    assert seq.get_codons() == ["GAU", "UAC"]
+    assert seq.translate() == "DY"
+    
+    seq.sequence = "GGCAUGCCGGCUGACGGAZARGGGUUUUUUUCCUAAUGUUGCCUG"
+    assert seq.translate() == "GMPADG?GFFS*"
+    assert seq.translate(stop_at_stop=False) == "GMPADG?GFFS*CCL"
