@@ -392,7 +392,21 @@ if __name__=='__main__':
     seq.sequence = "GGCAUGCCGGCUGACGGAzarGGGUUUUUUUCCUAAUGUUGCCUG"
     assert seq.translate() == "GMPADG?GFFS*"
     assert seq.translate(stop_at_stop=False) == "GMPADG?GFFS*CCL"
-    assert seq.translated_reading_frames() == {'F1': 'GMPADG?GFFS*CCL', 'F2': 'ACRLT??GFFPNVA', 'F3': 'HAG*R??VFFLMLP', 'R1': 'LASFGFFP?SVCRLA', 'R2': 'WLLLVFF??PSAGL', 'R3': 'GFFWFFS??RLPAC'}
-    assert seq.find_orf() == {'F1': 'MPADG?GFFS*', 'F2': '', 'F3': '', 'R1': '', 'R2': '', 'R3': ''}
+    assert seq.translated_reading_frames() == {
+                                'F1': 'GMPADG?GFFS*CCL', 
+                                'F2': 'ACRLT??GFFPNVA', 
+                                'F3': 'HAG*R??VFFLMLP', 
+                                'R1': 'LASFGFFP?SVCRLA', 
+                                'R2': 'WLLLVFF??PSAGL', 
+                                'R3': 'GFFWFFS??RLPAC'
+                                }
+    assert seq.find_orf() == {
+                                'F1': 'MPADG?GFFS*', 
+                                'F2': '', 
+                                'F3': '', 
+                                'R1': '', 
+                                'R2': '', 
+                                'R3': ''
+                                }
     
     
