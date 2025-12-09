@@ -1,6 +1,6 @@
 # Name: Zareeb Lorenzana
 # GitHub: Zareeb
-# Date: 12/02/2025
+# Date: 12/08/2025
 # Description: Python lab 6 Dictionaries
 
 import re
@@ -107,6 +107,14 @@ class Sequence:
 
     @staticmethod
     def is_rna(sequence: str = ""):
+        """Checks if sequence is RNA (or DNA) by checking if 'U' is present (or 'T' is absent)
+
+        Args:
+            sequence (str, optional): DNA or RNA. Defaults to "".
+
+        Returns:
+            bool: Returns True(1) or False(0) whether sequence is an RNA
+        """
         
         rna = 0
         if 'U' in sequence:
@@ -117,13 +125,15 @@ class Sequence:
         return rna
     
     def get_codons(self, sequence_type: bool = None, sequence: str = None) -> list:
-        """
-        Iterates through a valid sequence and returns a list of codons
-        
+        """Iterates through a valid sequence and returns a list of codons
+
+        Args:
+            sequence_type (bool, optional): Determines sequence type by checking `self.is_rna()` and replaces "T" with "U" as needed. Defaults to None.
+            sequence (str, optional): Determines whether or not to use `self.sequence` or an optional sequence argument. Defaults to None.
+
         Returns:
-            codons (list): A list of codons
+            list: The list of codons
         """
-        
         
         if sequence is None:
             sequence = self.sequence
@@ -134,7 +144,6 @@ class Sequence:
         if not sequence_type:
             sequence = sequence.replace("T", "U")
         
-            
         size = 3
         codons = []
         for i in range(0, len(sequence), size):
@@ -156,7 +165,7 @@ class Sequence:
             sequence (str, optional): Determines whether to use `self.sequence` or an optional sequence argument. Defaults to None.
 
         Returns:
-            str: Reverse complement of the sequence in 5'-->3' direction
+            str: Reverse complement of the sequence in 5' -> 3' direction
         """
         if sequence is None:
             sequence = self.sequence
@@ -170,52 +179,11 @@ class Sequence:
         else:
             complement_dictionary = str.maketrans("ATGC", "TACG")
             
-            
         complement = self.sequence.translate(complement_dictionary)
         reverse_complement = complement[::-1]
         
         return reverse_complement
-
-    def find_orf(self):
-        pass
-    
-    def translated_reading_frames(self):
-        """Translates the sequence reading frames. Retrieves codons via slicing and stores it in a dictionary. 
-        
-        Example structure of `frames`: {"F1": }
-        
-        Uses the `frames` dictionary to populate the `translated_frame` dictionary by translating each value for each key to its corresponding amino acid.
-
-        Returns:
-            dict: A dictionary containing the translated sequence with keys F1, F2, F3, and R1, R2, and R3 representing the foward and reverse reading frames.
-        """
-        
-        # Assigns sequences
-        forward_sequence = self.sequence
-        reverse_sequence = self.reverse_complement()
-        
-        # Stores codons for each reading frame in a dictionary
-        frames = {}
-        
-        for i in range(3):
-            frames[f"F{i+1}"] = self.get_codons(sequence=forward_sequence[i:])
-        
-        print(frames)
-            
-        for i in range(3):
-            frames[f"R{i+1}"] = self.get_codons(sequence=reverse_sequence[i:]) 
-        
-        # Translates each reading frame
-        translated_frames = {}
-        
-        for i in range(3):
-            translated_frames[f"F{i+1}"] = self.translate(stop_at_stop=False, frames=frames[f"F{i+1}"])
-            
-        for i in range(3):
-            translated_frames[f"R{i+1}"] = self.translate(stop_at_stop=False, frames=frames[f"R{i+1}"])
-        
-        return translated_frames
-        
+   
     def translate(self, stop_at_stop: bool = True, frames = None) -> str:
         """Translates a nucleotide sequence into a protein sequence using a translation table (currently only the standard table).
         
@@ -258,7 +226,64 @@ class Sequence:
             
         return protein
         
+    def translated_reading_frames(self):
+        """Translates the sequence reading frames. Retrieves codons via slicing and stores it in a dictionary. 
+        
+        Example structure of `frames`: {"F1": ['GAA', 'CCU', '...'git] }
+        
+        Uses the `frames` dictionary to populate the `translated_frame` dictionary by translating each value for each key to its corresponding amino acid.
 
+        Returns:
+            dict: A dictionary containing the translated sequence with keys F1, F2, F3, and R1, R2, and R3 representing the foward and reverse reading frames.
+        """
+        
+        # Assigns sequences
+        forward_sequence = self.sequence
+        reverse_sequence = self.reverse_complement()
+        
+        # Stores codons for each reading frame in a dictionary
+        frames = {}
+        
+        for i in range(3):
+            frames[f"F{i+1}"] = self.get_codons(sequence=forward_sequence[i:])
+        
+        for i in range(3):
+            frames[f"R{i+1}"] = self.get_codons(sequence=reverse_sequence[i:]) 
+        
+        # Translates each reading frame
+        translated_frames = {}
+        
+        for i in range(3):
+            translated_frames[f"F{i+1}"] = self.translate(stop_at_stop=False, frames=frames[f"F{i+1}"])
+            
+        for i in range(3):
+            translated_frames[f"R{i+1}"] = self.translate(stop_at_stop=False, frames=frames[f"R{i+1}"])
+        
+        return translated_frames
+
+    def find_orf(self):
+        """Detect the first open reading frame(ORF) in each translated reading frame.
+        
+        For each of the six reading frames, the method constructs the corresponding amino acid sequence via `self.translated_reading_frames()` and searches for the first ORF pattern, `M..*`. The ORF begins at the first 'M' encountered and terminates at the next '*' stop symbol. Ambiguous residues are allowed and do not terminate scanning
+
+        Returns:
+            dict: A mapping from frame lables (F1, F2, F3, R1, R2, R3) to the first ORF found in that frame. If no ORF is found, returns an empty string
+        """
+        translated_reading_frames = self.translated_reading_frames()
+        open_reading_frames = {}
+        
+        for frame in translated_reading_frames:
+            current_sequence = "".join(translated_reading_frames[frame])
+            match = re.search(r"M[A-Z?]+\*", current_sequence)
+
+            try:
+                open_reading_frames[frame] = match.group()
+                
+            except AttributeError:
+                open_reading_frames[frame] = ""
+
+        return open_reading_frames
+ 
 class TranslationTables:
     """Represents the various translation tables used to translate protein. Currently only the standard codon table is implemented
 
@@ -293,17 +318,20 @@ if __name__=='__main__':
     dna1 = "\n AgGctgTtgC \t\n"
     dna2 = "\n ATGCaaa\n \t GAGacTGAgCC \n\t\n"
     dna3 = "GAC TTC CCA GAT TAC CAG GGC ATG"
-    dna4 = "GATCCTGGATGCTCAGGACGAACGCTGGCGGCGTGCTTAACACATGCAAGTCGAGCGGTAAGGCCCTTCGGGGTACACGAGCGGCGAACGGG" \
+    dna4 = "GCAATGCTTCAGGCC"
+    dna5 = "GATCCTGGATGCTCAGGACGAACGCTGGCGGCGTGCTTAACACATGCAAGTCGAGCGGTAAGGCCCTTCGGGGTACACGAGCGGCGAACGGG" \
     "TGAGTAACACGTGGGTGATCTGGGGCCCCATCTA"
-    dna5 = "GCAATGCTTCAGGCC"
+    # ORF in all reading frames
+    dna6 = "CCCTATGAACCCATTGCTTAGGAGAACCGTATGATCCCTAGCTCATTAAGCGTAGAGTGAGGGTTCGAATGTGGAACTGATGCTTATCATTCCTCATCT"
     rna1 = "GCGAGGGUCZNLUGA"
     rna2 = "AAUUGCCACACCUUGGCGUGGGCAUUACGGGUUACG"
     rna3 = "GGC AUG CCG GCU GAC GGA ZAR GGG UUU UUU UCC UAA UGU UGC CUG"
-    rna5 = "GCAAUGCUUCAGGCC"
-    dna_rna = "atg\nuc\t"
+    rna4 = "GCAAUGCUUCAGGCC"
+    rna5 = ""
+    dna_rna = "atg\nuc\t" # Raises a ValueError; U and T in sequence
     
     # Adjust values here
-    query = dna4
+    query = dna6
     path = "Lab06.txt" # Default 'output.txt'
     
     # Instantiating Sequence class; requires 1 argument
@@ -327,21 +355,23 @@ if __name__=='__main__':
     print(f"Translation: {seq.translate()}")
     print(f"Translation: {seq.translate(stop_at_stop=False)}\n")
     
-    
     reverse_complement = seq.reverse_complement()
-    # seq.sequence = reverse_complement
     
     print(f"Reverse complement: {reverse_complement}")
     print(f"Translation: {seq.translate(re)}")
     print(f"Translation: {seq.translate(stop_at_stop=False)}\n")
-    
+
+    print("Six reading frame translation: ")
     translated_reading_frames = seq.translated_reading_frames()
     for frame in translated_reading_frames:
         print(f"{frame}:\t{translated_reading_frames[frame]}")
+        
+    print("\nOpen reading frames: ")
+    open_reading_frames = seq.find_orf()
+    for key, val in open_reading_frames.items():
+        print(f"{key}:\t{val}")
     
-    
-    
-    # Testing
+    # Testing...
     seq.sequence = "\t \n gaT\t \n ta c\ra\t\t\n"
     
     with pytest.raises(ValueError):
@@ -359,7 +389,10 @@ if __name__=='__main__':
     assert seq.reverse_complement() == "TGTAATC"
     assert seq.get_codons() == ["GAU", "UAC"]
     assert seq.translate() == "DY"
-    
-    seq.sequence = "GGCAUGCCGGCUGACGGAZARGGGUUUUUUUCCUAAUGUUGCCUG"
+    seq.sequence = "GGCAUGCCGGCUGACGGAzarGGGUUUUUUUCCUAAUGUUGCCUG"
     assert seq.translate() == "GMPADG?GFFS*"
     assert seq.translate(stop_at_stop=False) == "GMPADG?GFFS*CCL"
+    assert seq.translated_reading_frames() == {'F1': 'GMPADG?GFFS*CCL', 'F2': 'ACRLT??GFFPNVA', 'F3': 'HAG*R??VFFLMLP', 'R1': 'LASFGFFP?SVCRLA', 'R2': 'WLLLVFF??PSAGL', 'R3': 'GFFWFFS??RLPAC'}
+    assert seq.find_orf() == {'F1': 'MPADG?GFFS*', 'F2': '', 'F3': '', 'R1': '', 'R2': '', 'R3': ''}
+    
+    
