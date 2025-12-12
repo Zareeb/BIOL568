@@ -14,9 +14,10 @@ hscale = {
     }
 
 prot_dict = {
-    "seq1": "FMYLHMLNHC",
-    "seq2": "HWAARACCFG",
-    "seq3": "VSCMTGFFDY"
+    "seq1": "FMYHMLNHC",
+    "seq2": "HACCFG",
+    "seq3": "VSMTGDY",
+    "seq4": "PYEPIA*ENRS"
 }
 
 def motif_finder(prot_dict: dict, motif: str, f2: str ="motifs.txt") -> dict:
@@ -100,8 +101,23 @@ def hydrophobicity_analysis(prot_dict: dict, window:int = 5, f2:str = "hydro.txt
         
     return hscores_dict
         
-        
+def dna2prot(f1,f2):
+    pass
+
+def aa_counts(prot_dict, f2="aatable.txt"):
+    pass
+      
 def main(): 
+    # Function 1: dna2prot
+    f1 = "fasta_aa_version.txt"
+    f2 = "dna.txt"
+    # prot_dict = dna2prot(f1, f2)
+    
+    # Function 2:
+    f2 = "aatable.txt"
+    fxn2 = aa_counts(prot_dict)
+    print(fxn2)
+    
     # Function 3
     motif = r"[A-Z]+"
     motifs = motif_finder(prot_dict, motif)
