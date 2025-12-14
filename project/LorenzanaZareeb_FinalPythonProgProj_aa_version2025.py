@@ -130,9 +130,7 @@ def main():
     print(f"\n{'-'*20}Function 4{'-'*20}\n")
     window = 5
     hydrophobicity_analysis(prot_dict, window)
-    
-    print(motifs)
-    
+
 
 if __name__=='__main__':
     main()
