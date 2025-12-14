@@ -123,7 +123,7 @@ def main():
     # Function 3
     print(f"\n{'-'*20}Function 3{'-'*20}\n")
     motif = r"M[A-Z]+"
-    motifs = motif_finder(prot_dict, motif)
+    motif_finder(prot_dict, motif)
 
     
     # Function 4
