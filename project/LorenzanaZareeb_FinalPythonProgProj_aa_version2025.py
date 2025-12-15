@@ -31,7 +31,7 @@ def motif_finder(prot_dict: dict, motif: str, f2: str ="motifs.txt") -> dict:
         prot_dict (dict): A dictionary with key-value pair of sequence name and 
         protein sequence
         motif (str): Motif to search
-        f2 (str, optional): _description_. Defaults to "motifs.txt".
+        f2 (str, optional): Path. Defaults to "motifs.txt".
 
     Returns:
         dict: A dictionary with key-value pair of sequence name and list of sequences 
