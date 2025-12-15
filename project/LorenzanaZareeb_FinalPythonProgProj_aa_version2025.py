@@ -5,6 +5,8 @@
 
 import re
 
+##################################################
+# Hydrophobicity scales
 hscale = {
     "R":-4.5,   "K":-3.9,   "N":-3.5,   "D":-3.5,
     "Q":-3.5,   "E":-3.5,   "H":-3.2,   "P":-1.6,
@@ -13,12 +15,14 @@ hscale = {
     "F":2.8,    "L":3.8,    "V":4.2,    "I":4.5
     }
 
+# Sample protein dictionary
 prot_dict = {
     "seq1": "YDRRHSSGCI",
     "seq2": "QGTFKLPVWF",
     "seq3": "MYDR*RMHSSGCI*",
     "seq4": "MPYEPIA*ENRS"
 }
+##################################################
 
 def motif_finder(prot_dict: dict, motif: str, f2: str ="motifs.txt") -> dict:
     """Scans a protein sequence for a specific motif.
@@ -48,7 +52,7 @@ def motif_finder(prot_dict: dict, motif: str, f2: str ="motifs.txt") -> dict:
     # File out
     print("\nWriting to file")
     with open(f2, 'w') as f:
-        f.write(headers)
+        f.write(headers + '\n')
         for sequence_id, protein_sequence in motif_dict.items():
             f.write(f"{sequence_id}\t{motif}\t{len(protein_sequence)}\n")
     print("Writing done.")
@@ -97,7 +101,7 @@ def hydrophobicity_analysis(prot_dict: dict, window:int = 5, f2:str = "hydro.txt
     # File out
     print("\nWriting to file")
     with open(f2, 'w') as f:
-        f.write(headers)
+        f.write(headers + '\n')
         for seq_id, seq_scores in hscores_dict.items():
             f.write(f"{seq_id}\t{seq_scores}\n")
     print("Writing done.")
@@ -110,7 +114,7 @@ def dna2prot(f1,f2):
 def aa_counts(prot_dict, f2="aatable.txt"):
     pass
       
-def main(): 
+def main():
     # Function 1
     f1 = "fasta_aa_version.txt"
     f2 = "dna.txt"
