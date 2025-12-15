@@ -15,13 +15,6 @@ hscale = {
     "F":2.8,    "L":3.8,    "V":4.2,    "I":4.5
     }
 
-# Sample protein dictionary
-prot_dict = {
-    "seq1": "YDRRHSSGCI",
-    "seq2": "QGTFKLPVWF",
-    "seq3": "MYDR*RMHSSGCI*",
-    "seq4": "MPYEPIA*ENRS"
-}
 ##################################################
 
 def motif_finder(prot_dict: dict, motif: str, f2: str ="motifs.txt") -> dict:
