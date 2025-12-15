@@ -101,22 +101,7 @@ def hydrophobicity_analysis(prot_dict: dict, window:int = 5, f2:str = "hydro.txt
     
     return hscores_dict
 
-def dna2prot(f1,f2):
-    pass
-
-def aa_counts(prot_dict, f2="aatable.txt"):
-    pass
-      
 def main():
-    # Function 1
-    f1 = "fasta_aa_version.txt"
-    f2 = "dna.txt"
-    # prot_dict = dna2prot(f1, f2)
-    
-    # Function 2
-    f2 = "aatable.txt"
-    fxn2 = aa_counts(prot_dict)
-    
     # Function 3
     print(f"\n{'-'*20}Function 3{'-'*20}\n")
     motif = r"M[A-Z]+"
