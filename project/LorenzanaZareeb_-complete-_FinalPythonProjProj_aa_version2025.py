@@ -1,6 +1,6 @@
 # Name: Zareeb Lorenzana
 # GitHub: Zareeb
-# Date: 12/14/2025
+# Date: 12/15/2025
 # Description: BIOL 568 Project
 
 import re
@@ -30,6 +30,7 @@ hscale = {
     "G":-0.4,   "A":1.8,    "M":1.9,    "C":2.5,
     "F":2.8,    "L":3.8,    "V":4.2,    "I":4.5
     }
+##################################################
 
 def dna2prot(f1: str, f2: str = "translated_fasta.txt") -> dict:
     """Reads a FASTA file format, translates sequences to protein, and then writes to file and stores in `prot_dict` for 
@@ -94,7 +95,67 @@ def dna2prot(f1: str, f2: str = "translated_fasta.txt") -> dict:
     print("Writing done.")
         
     return prot_dict
+
+def aa_counts(prot_dict: dict, f2: str = "aatable.txt"):
+    """Generates a list of tuples containing amino acid counts for each sequence
+
+    Args:
+        prot_dict (dict):  A protein dictionary containing sequence id and sequences
+        f2 (str, optional): Path. Defaults to "aatable.txt".
+
+    Returns:
+        dict: A dictionary with sequence_id key and a list of of tuples containing amino acid counts values
+    """
+    counts_dict = {}
+    amino_acid_list = []
+
+    for keys in hscale.keys():
+        amino_acid_list.append(keys)
+    
+    amino_acid_list.sort()
+    
+    for sequence_id, sequence in prot_dict.items():
+        list_of_tuples = []
+        for aa in amino_acid_list:
+            list_of_tuples.append((aa, sequence.count(aa)))
         
+        counts_dict[sequence_id] = list_of_tuples
+    
+    headers = amino_acid_list.copy()
+    headers.append('Total')
+    headers.insert(0, 'AminoAcid')
+    
+    # Terminal output
+    for i in headers:
+        print(i+'\t', end='')
+    print()
+    
+    for sequence_id, values in counts_dict.items():
+        total = 0
+        print(f"{sequence_id}\t", end='')
+        for tup in values:
+            print(f"{tup[1]}\t", end='')
+            total += tup[1]
+        print(total, end='')            
+        print()
+    
+    # File out
+    print("\nWriting to file")
+    with open(f2, 'w') as f:
+        for i in headers:
+            f.write(f"{i}\t")
+        f.write('\n')   
+        for sequence_id, values in counts_dict.items():
+            total = 0
+            f.write(f"{sequence_id}\t")
+            for tup in values:
+                f.write(f"{tup[1]}\t")
+                total += tup[1]
+            f.write(str(total) + '\n')            
+    print("Writing done.")
+                
+    return counts_dict
+            
 def motif_finder(prot_dict: dict, motif: str, f2: str ="motifs.txt") -> dict:
     """Scans a protein sequence for a specific motif.
 
@@ -187,8 +248,8 @@ def main():
     prot_dict = dna2prot(f1)
     
     # Function 2
-    f2 = "aatable.txt"
-    # fxn2 = aa_counts(prot_dict)
+    print(f"\n{'-'*20}Function 2{'-'*20}\n")
+    aa_counts(prot_dict)
     
     # Function 3
     print(f"\n{'-'*20}Function 3{'-'*20}\n")
