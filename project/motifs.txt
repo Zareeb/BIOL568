@@ -1,0 +1,7 @@
+SeqName	Motif	Hits
+Protein1	M[A-Z]+	1
+Protein2	M[A-Z]+	1
+Protein3	M[A-Z]+	1
+Protein4	M[A-Z]+	1
+Protein5	M[A-Z]+	1
+Protein6	M[A-Z]+	1

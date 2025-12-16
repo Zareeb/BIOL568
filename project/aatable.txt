@@ -1,0 +1,7 @@
+AminoAcid	A	C	D	E	F	G	H	I	K	L	M	N	P	Q	R	S	T	V	W	Y	Total	
+Protein1	0	0	0	0	0	0	0	0	1	0	1	0	0	0	0	1	0	0	0	0	3
+Protein2	5	1	0	1	1	1	0	2	3	1	1	0	1	0	1	5	1	0	0	0	24
+Protein3	4	2	0	0	2	2	0	2	3	0	1	0	1	0	1	5	1	0	0	0	24
+Protein4	3	2	0	0	1	1	0	3	2	1	1	0	1	0	2	5	1	1	0	0	24
+Protein5	3	1	0	0	1	2	0	2	2	2	1	0	1	0	2	4	1	0	0	0	22
+Protein6	5	2	0	0	0	2	0	1	2	1	1	0	1	0	2	5	1	0	0	0	23
