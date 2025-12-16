@@ -56,10 +56,9 @@ print("\nParsing FASTA file.\n")
 seq_dict = ParseFastaFile()
 print("Completed")
 
-
 # Function 2
-print("\nParsing GenBank file.\n")
 print(f"\n{'-'*20}Function 2{'-'*20}\n")
+print("\nParsing GenBank file.\n")
 seq_dict = ParseFastaFile()
 seq_dict_gbk = ParseGenbankFile()
 print("Completed")
