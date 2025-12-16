@@ -59,7 +59,11 @@ def dna2prot(f1: str, f2: str = "translated_fasta.txt") -> dict:
             
         return dna_dict
         
-    dna_dict = _read_data(f1)
+    try:
+        dna_dict = _read_data(f1)
+    except FileNotFoundError:
+        raise Exception(f"FASTA file not found.")
+        
     prot_dict = {}
     
     # Translation loop
@@ -244,7 +248,7 @@ def hydrophobicity_analysis(prot_dict: dict, window:int = 5, f2:str = "hydro.txt
 def main():
     # Function 1
     print(f"\n{'-'*20}Function 1{'-'*20}\n")
-    f1 = "project/fasta_aa_version.txt"
+    f1 = "fasta_aa_version.txt"
     prot_dict = dna2prot(f1)
     
     # Function 2
